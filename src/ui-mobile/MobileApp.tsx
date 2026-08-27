@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { recommendedRandomDeckIds } from "../data/deck";
 import { GuardianSelectScreen } from "../ui/components/GuardianSelectScreen";
+import { CardThemeProvider } from "../ui/context/CardThemeContext";
 import { GameProvider } from "../ui/context/GameContext";
 import { MobileGameBoard } from "./MobileGameBoard";
 import { getDeckIds, saveDeckIds } from "./storage/localProfile";
@@ -21,18 +22,20 @@ export function MobileApp() {
   const [playerGuardianIds, setPlayerGuardianIds] = useState<string[] | null>(null);
   const [gameKey, setGameKey] = useState(0);
 
-  if (!playerGuardianIds) {
-    return <GuardianSelectScreen onConfirm={setPlayerGuardianIds} />;
-  }
-
   return (
-    <GameProvider key={gameKey} playerGuardianIds={playerGuardianIds} playerDeckIds={resolvePlayerDeckIds()}>
-      <MobileGameBoard
-        onRequestNewGame={() => {
-          setPlayerGuardianIds(null);
-          setGameKey((k) => k + 1);
-        }}
-      />
-    </GameProvider>
+    <CardThemeProvider theme="watercolor">
+      {!playerGuardianIds ? (
+        <GuardianSelectScreen onConfirm={setPlayerGuardianIds} />
+      ) : (
+        <GameProvider key={gameKey} playerGuardianIds={playerGuardianIds} playerDeckIds={resolvePlayerDeckIds()}>
+          <MobileGameBoard
+            onRequestNewGame={() => {
+              setPlayerGuardianIds(null);
+              setGameKey((k) => k + 1);
+            }}
+          />
+        </GameProvider>
+      )}
+    </CardThemeProvider>
   );
 }

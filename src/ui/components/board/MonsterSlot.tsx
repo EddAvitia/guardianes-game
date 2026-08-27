@@ -1,4 +1,5 @@
 import type { CardInstance } from "../../../engine/types";
+import { useCardTheme } from "../../context/CardThemeContext";
 import { CARD_SIZE_STYLES, CardView } from "../card/CardView";
 
 interface MonsterSlotProps {
@@ -27,11 +28,14 @@ export function MonsterSlot({
   isBeingAttacked,
   buffPop,
 }: MonsterSlotProps) {
+  const theme = useCardTheme();
   if (!card) {
+    const emptyTone =
+      theme === "watercolor"
+        ? "border-amber-800/40 text-amber-900/50 bg-white/10"
+        : "border-stone-700/70 text-stone-600";
     return (
-      <div
-        className={`flex items-center justify-center rounded-md border-2 border-dashed border-stone-700/70 text-[10px] text-stone-600 ${CARD_SIZE_STYLES[size]}`}
-      >
+      <div className={`flex items-center justify-center rounded-md border-2 border-dashed text-[10px] ${emptyTone} ${CARD_SIZE_STYLES[size]}`}>
         vacío
       </div>
     );

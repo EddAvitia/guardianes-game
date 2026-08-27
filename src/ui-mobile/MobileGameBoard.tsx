@@ -3,6 +3,7 @@ import { getCardDefinition } from "../data/cards";
 import * as selectors from "../engine/selectors";
 import type { CardInstance, EffectCardDef, MonsterLevel, PlayerId } from "../engine/types";
 import { AI_PLAYER, HUMAN_PLAYER, useGame } from "../ui/context/GameContext";
+import boardWatercolorBg from "./assets/backgrounds/board-watercolor.png";
 import { DeckPile } from "../ui/components/board/DeckPile";
 import { GraveyardPile } from "../ui/components/board/GraveyardPile";
 import { MonsterSlot } from "../ui/components/board/MonsterSlot";
@@ -45,7 +46,7 @@ function GuardianPips({ guardians, onOpen }: { guardians: CardInstance[]; onOpen
         <span
           key={i}
           className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] ${
-            i < count ? "border-amber-400 bg-amber-500/20" : "border-slate-700 bg-slate-800/40"
+            i < count ? "border-amber-700/70 bg-amber-300/50" : "border-amber-800/25 bg-white/20"
           }`}
         >
           {i < count ? "🛡️" : ""}
@@ -358,20 +359,34 @@ export function MobileGameBoard({ onRequestNewGame }: { onRequestNewGame: () => 
   }
 
   return (
-    <div className="flex h-dvh flex-col bg-slate-950">
-      <header className="z-30 flex shrink-0 items-center justify-between gap-2 border-b border-slate-800 bg-slate-950 px-3 py-2">
+    <div className="flex h-dvh flex-col bg-amber-50 font-parchment">
+      <header className="z-30 flex shrink-0 items-center justify-between gap-2 border-b-2 border-amber-800/30 bg-amber-100/95 px-3 py-2 shadow-sm backdrop-blur-sm">
         <div className="flex items-center gap-2">
-          <h1 className="text-sm font-black tracking-wide text-amber-400">GUARDIANES</h1>
-          <span className="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-300">Turno de {isHumanTurn ? "Tú" : "Oponente"}</span>
+          <h1 className="font-display text-sm font-bold tracking-wide text-amber-800">GUARDIANES</h1>
+          <span className="rounded-full border border-amber-800/30 bg-amber-200/60 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+            Turno de {isHumanTurn ? "Tú" : "Oponente"}
+          </span>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={() => setMuted((m) => !m)} className="rounded bg-slate-800 px-2 py-1 text-xs font-semibold text-slate-200 active:bg-slate-700">
+          <button
+            type="button"
+            onClick={() => setMuted((m) => !m)}
+            className="rounded-full border border-amber-800/30 bg-amber-200/60 px-2 py-1 text-xs font-semibold text-amber-900 active:bg-amber-300/60"
+          >
             {muted ? "🔇" : "🔊"}
           </button>
-          <button type="button" onClick={() => setLogOpen((o) => !o)} className="rounded bg-slate-800 px-2 py-1 text-xs font-semibold text-slate-200 active:bg-slate-700">
+          <button
+            type="button"
+            onClick={() => setLogOpen((o) => !o)}
+            className="rounded-full border border-amber-800/30 bg-amber-200/60 px-2 py-1 text-xs font-semibold text-amber-900 active:bg-amber-300/60"
+          >
             📜
           </button>
-          <button type="button" onClick={() => setMenuOpen(true)} className="rounded bg-slate-800 px-2 py-1 text-xs font-semibold text-slate-200 active:bg-slate-700">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className="rounded-full border border-amber-800/30 bg-amber-200/60 px-2 py-1 text-xs font-semibold text-amber-900 active:bg-amber-300/60"
+          >
             ☰
           </button>
         </div>
@@ -380,14 +395,20 @@ export function MobileGameBoard({ onRequestNewGame }: { onRequestNewGame: () => 
       {/* min-h-0 es necesario para que un hijo flex con overflow-y-auto realmente se contraiga y
           scrollee en vez de estirar el contenedor — así el tablero SIEMPRE queda delimitado
           entre el header y la mano/carrusel fijos de abajo, sin que ningún contenido en flujo
-          pueda terminar tapado de forma permanente por los elementos `fixed` del pie. */}
-      <main className={`board-scene min-h-0 flex-1 overflow-y-auto pb-40 ${anim.impactActive ? "animate-board-shake" : ""}`}>
+          pueda terminar tapado de forma permanente por los elementos `fixed` del pie. Fondo:
+          la misma pintura de mesa/bosque del mockup acuarela — `bg-cover`/`bg-top` para que la
+          losa de piedra quede detrás de las filas reales de monstruos sin depender de recortar
+          el arte en piezas. */}
+      <main
+        className={`board-scene min-h-0 flex-1 overflow-y-auto bg-amber-100 bg-cover bg-top bg-no-repeat pb-40 ${anim.impactActive ? "animate-board-shake" : ""}`}
+        style={{ backgroundImage: `url(${boardWatercolorBg})` }}
+      >
         <div className="board-tilt flex flex-col gap-1.5 px-2 pt-1.5">
         {anim.impactActive && <div className="pointer-events-none fixed inset-0 z-20 animate-impact-flash bg-red-500/20" />}
 
         {/* --- Fila del oponente --- */}
-        <section className="rounded-lg border border-red-900/50 bg-red-950/10 p-1.5">
-          <div className="mb-1 flex items-center gap-1 text-[11px] text-red-300">
+        <section className="rounded-2xl border-2 border-red-900/25 bg-white/20 p-1.5 backdrop-blur-[1px]">
+          <div className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-red-900/70">
             <span>🂠</span>
             <span>Mano: {rival.hand.length}</span>
           </div>
@@ -406,7 +427,7 @@ export function MobileGameBoard({ onRequestNewGame }: { onRequestNewGame: () => 
         <MobilePhaseTracker phase={state.phase} />
 
         {/* --- Fila propia: el foco visual principal --- */}
-        <section className="rounded-lg border border-sky-900/50 bg-sky-950/10 p-1.5">
+        <section className="rounded-2xl border-2 border-sky-900/25 bg-white/20 p-1.5 backdrop-blur-[1px]">
           <div ref={(el) => registerRectTarget(`guardianPool:player`, el)} className="mb-1 flex justify-center">
             <GuardianPips guardians={human.guardianDeck} onOpen={() => setGuardianPoolView(HUMAN_PLAYER)} />
           </div>
@@ -482,7 +503,7 @@ export function MobileGameBoard({ onRequestNewGame }: { onRequestNewGame: () => 
       )}
 
       {state.mustDiscardToLimit && isHumanTurn && (
-        <div className="fixed inset-x-0 top-16 z-30 mx-auto w-fit rounded-full border border-amber-500 bg-amber-950 px-3 py-1 text-xs font-semibold text-amber-200 shadow-lg">
+        <div className="fixed inset-x-0 top-16 z-30 mx-auto w-fit rounded-full border border-amber-700 bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900 shadow-lg">
           Mano llena — toca una carta para descartarla.
         </div>
       )}
@@ -512,10 +533,10 @@ export function MobileGameBoard({ onRequestNewGame }: { onRequestNewGame: () => 
       )}
 
       {logOpen && (
-        <div className="fixed inset-y-0 right-0 z-40 w-full max-w-xs border-l border-slate-800 bg-slate-950 shadow-2xl">
-          <div className="flex items-center justify-between border-b border-slate-800 p-2">
-            <h2 className="text-sm font-bold text-slate-200">Registro de partida</h2>
-            <button type="button" onClick={() => setLogOpen(false)} className="rounded bg-slate-800 px-2 py-1 text-xs">
+        <div className="fixed inset-y-0 right-0 z-40 w-full max-w-xs border-l-2 border-amber-800/30 bg-amber-50 shadow-2xl">
+          <div className="flex items-center justify-between border-b border-amber-800/20 p-2">
+            <h2 className="font-display text-sm font-bold text-amber-900">Registro de partida</h2>
+            <button type="button" onClick={() => setLogOpen(false)} className="rounded-full border border-amber-800/30 bg-amber-200/60 px-2 py-1 text-xs text-amber-900">
               Cerrar
             </button>
           </div>

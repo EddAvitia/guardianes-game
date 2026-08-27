@@ -1,4 +1,5 @@
 import type { CardInstance } from "../../../engine/types";
+import { useCardTheme } from "../../context/CardThemeContext";
 import { CardView } from "../card/CardView";
 import { Modal } from "./Modal";
 
@@ -33,11 +34,12 @@ export function GraveyardModal({
   confirmLabel = "Confirmar",
   onCancel,
 }: GraveyardModalProps) {
+  const isWatercolor = useCardTheme() === "watercolor";
   return (
     <Modal title={title} onClose={onClose}>
-      {helperText && <p className="mb-3 text-sm text-amber-300">{helperText}</p>}
+      {helperText && <p className={isWatercolor ? "mb-3 text-sm text-amber-800" : "mb-3 text-sm text-amber-300"}>{helperText}</p>}
       {cards.length === 0 ? (
-        <p className="text-sm text-slate-400">El Cementerio está vacío.</p>
+        <p className={isWatercolor ? "text-sm text-amber-900/50" : "text-sm text-slate-400"}>El Cementerio está vacío.</p>
       ) : (
         <div className="flex flex-wrap gap-2">
           {cards.map((card) => {
@@ -57,9 +59,17 @@ export function GraveyardModal({
         </div>
       )}
       {(onConfirm || onCancel) && (
-        <div className="mt-4 flex justify-end gap-2 border-t border-slate-800 pt-3">
+        <div className={`mt-4 flex justify-end gap-2 border-t pt-3 ${isWatercolor ? "border-amber-800/20" : "border-slate-800"}`}>
           {onCancel && (
-            <button type="button" onClick={onCancel} className="rounded bg-slate-700 px-3 py-1.5 text-sm font-medium text-slate-200 hover:bg-slate-600">
+            <button
+              type="button"
+              onClick={onCancel}
+              className={
+                isWatercolor
+                  ? "rounded-full border border-amber-800/30 bg-amber-200/60 px-3 py-1.5 text-sm font-medium text-amber-900 hover:bg-amber-300/60"
+                  : "rounded bg-slate-700 px-3 py-1.5 text-sm font-medium text-slate-200 hover:bg-slate-600"
+              }
+            >
               Cancelar
             </button>
           )}
@@ -68,7 +78,11 @@ export function GraveyardModal({
               type="button"
               onClick={onConfirm}
               disabled={confirmDisabled}
-              className="rounded bg-amber-500 px-3 py-1.5 text-sm font-bold text-black hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+              className={
+                isWatercolor
+                  ? "rounded-full border border-amber-800/50 bg-gradient-to-b from-amber-400 to-amber-600 px-3 py-1.5 text-sm font-bold text-amber-950 hover:from-amber-500 hover:to-amber-700 disabled:cursor-not-allowed disabled:border-amber-800/20 disabled:from-amber-200 disabled:to-amber-200 disabled:text-amber-700/50"
+                  : "rounded bg-amber-500 px-3 py-1.5 text-sm font-bold text-black hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
+              }
             >
               {confirmLabel}
             </button>

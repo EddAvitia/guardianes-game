@@ -17,12 +17,16 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
   const [section, setSection] = useState<Section>("home");
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-950">
+    <div className="fixed inset-0 z-50 flex flex-col bg-amber-50 font-parchment">
       {section === "home" && (
         <>
-          <div className="flex items-center justify-between border-b border-slate-800 px-3 py-2">
-            <h2 className="text-sm font-black tracking-wide text-amber-400">MENÚ</h2>
-            <button type="button" onClick={onClose} className="rounded bg-slate-800 px-2 py-1 text-xs font-semibold text-slate-200 active:bg-slate-700">
+          <div className="flex items-center justify-between border-b-2 border-amber-800/30 bg-amber-100 px-3 py-2">
+            <h2 className="font-display text-sm font-bold tracking-wide text-amber-800">MENÚ</h2>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full border border-amber-800/30 bg-amber-200/60 px-2 py-1 text-xs font-semibold text-amber-900 active:bg-amber-300/60"
+            >
               Cerrar
             </button>
           </div>
@@ -32,12 +36,12 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
                 key={item.section}
                 type="button"
                 onClick={() => setSection(item.section)}
-                className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-900 p-3 text-left active:bg-slate-800"
+                className="flex items-center gap-3 rounded-lg border-2 border-amber-800/25 bg-white/50 p-3 text-left active:bg-amber-100"
               >
                 <span className="text-2xl">{item.icon}</span>
                 <span>
-                  <span className="block text-sm font-bold text-slate-100">{item.label}</span>
-                  <span className="block text-xs text-slate-500">{item.hint}</span>
+                  <span className="block text-sm font-bold text-amber-950">{item.label}</span>
+                  <span className="block text-xs text-amber-900/60">{item.hint}</span>
                 </span>
               </button>
             ))}

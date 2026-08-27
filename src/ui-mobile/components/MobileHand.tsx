@@ -52,8 +52,8 @@ export function MobileHand({ hand, isHighlighted, isPlayable, onCardTap, rightSl
 
   if (hand.length === 0) {
     return (
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between border-t border-slate-800 bg-slate-950 px-3 py-3">
-        <span className="text-xs text-slate-500">Sin cartas en mano.</span>
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between border-t-2 border-amber-800/30 bg-amber-50 px-3 py-3">
+        <span className="text-xs text-amber-900/60">Sin cartas en mano.</span>
         {rightSlot}
       </div>
     );
@@ -62,9 +62,9 @@ export function MobileHand({ hand, isHighlighted, isPlayable, onCardTap, rightSl
   const focusedIndex = hand.findIndex((c) => c.instanceId === focusedId);
 
   return (
-    <div className="hand-scene fixed inset-x-0 bottom-0 z-20 border-t border-slate-800 bg-slate-950 pt-1.5">
+    <div className="hand-scene fixed inset-x-0 bottom-0 z-20 border-t-2 border-amber-800/30 bg-amber-50 pt-1.5 shadow-[0_-4px_12px_rgba(120,80,30,0.15)]">
       <div className="flex items-start justify-between px-3 pb-1">
-        <p className="text-[10px] text-slate-400">Mano: {hand.length}/7</p>
+        <p className="text-[10px] font-semibold text-amber-900/60">Mano: {hand.length}/7</p>
         {rightSlot}
       </div>
       {/* hand-tilt levanta todo el abanico ~30° (ver index.css); cada carta suma su propia
