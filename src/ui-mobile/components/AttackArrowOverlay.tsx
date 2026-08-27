@@ -8,7 +8,9 @@ export interface AttackArrowEvent {
   to: Point;
 }
 
-const PAD = 60;
+// Suficiente para el anillo de choque expandido (~46px de radio) + chispas (~40px) + el blur del
+// glow, sin que la ventana del <Player> los recorte contra el borde del overlay.
+const PAD = 90;
 
 /** Monta el <Player> de Remotion posicionado exactamente sobre el segmento atacante->objetivo. */
 export function AttackArrowOverlay({ event }: { event: AttackArrowEvent | null }) {

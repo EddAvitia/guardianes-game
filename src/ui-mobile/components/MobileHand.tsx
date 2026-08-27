@@ -59,16 +59,29 @@ export function MobileHand({ hand, isHighlighted, isPlayable, onCardTap, rightSl
     );
   }
 
+  const focusedIndex = hand.findIndex((c) => c.instanceId === focusedId);
+
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-800 bg-slate-950 pt-1.5">
+    <div className="hand-scene fixed inset-x-0 bottom-0 z-20 border-t border-slate-800 bg-slate-950 pt-1.5">
       <div className="flex items-start justify-between px-3 pb-1">
         <p className="text-[10px] text-slate-400">Mano: {hand.length}/7</p>
         {rightSlot}
       </div>
-      <div ref={scrollRef} className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-[38vw] pb-2 pt-[1rem]">
-        {hand.map((card) => {
+      {/* hand-tilt levanta todo el abanico ~30° (ver index.css); cada carta suma su propia
+          rotación/profundidad según la distancia a la carta enfocada, para que el conjunto se
+          sienta como cartas reales sostenidas en abanico y no como una fila plana inclinada de
+          una sola pieza. Como el transform reemplaza por completo el de Tailwind, la escala y el
+          desplazamiento de foco también se calculan aquí en vez de con clases scale-*. */}
+      <div ref={scrollRef} className="hand-tilt flex snap-x snap-mandatory gap-3 overflow-x-auto px-[38vw] pb-2 pt-[1rem]">
+        {hand.map((card, index) => {
           const focused = focusedId === card.instanceId;
           const playable = isPlayable(card);
+          const offset = focusedIndex === -1 ? 0 : Math.max(-3, Math.min(3, index - focusedIndex));
+          const fanRotate = offset * -9;
+          const fanDrop = Math.abs(offset) * 10;
+          const liftZ = focused ? 48 : -Math.abs(offset) * 18;
+          const scale = focused ? 1.14 : 0.88;
+          const transform = `translateZ(${liftZ}px) translateY(${focused ? -6 : fanDrop}px) rotateY(${fanRotate}deg) scale(${scale})`;
           return (
             <div
               key={card.instanceId}
@@ -77,9 +90,10 @@ export function MobileHand({ hand, isHighlighted, isPlayable, onCardTap, rightSl
                 if (el) cardRefs.current.set(card.instanceId, el);
                 else cardRefs.current.delete(card.instanceId);
               }}
+              style={{ transform, transformStyle: "preserve-3d" }}
               className={[
-                "shrink-0 snap-center rounded-md transition-all duration-200",
-                focused ? "scale-110" : "scale-90 opacity-60",
+                "shrink-0 snap-center rounded-md transition-transform duration-200 ease-out",
+                focused ? "opacity-100" : "opacity-60",
                 playable ? "ring-2 ring-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.65)]" : "",
               ].join(" ")}
             >

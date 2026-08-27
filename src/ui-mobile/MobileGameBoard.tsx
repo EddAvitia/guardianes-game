@@ -381,8 +381,8 @@ export function MobileGameBoard({ onRequestNewGame }: { onRequestNewGame: () => 
           scrollee en vez de estirar el contenedor — así el tablero SIEMPRE queda delimitado
           entre el header y la mano/carrusel fijos de abajo, sin que ningún contenido en flujo
           pueda terminar tapado de forma permanente por los elementos `fixed` del pie. */}
-      <main className={`min-h-0 flex-1 overflow-y-auto pb-40 ${anim.impactActive ? "animate-board-shake" : ""}`}>
-        <div className="flex flex-col gap-1.5 px-2 pt-1.5">
+      <main className={`board-scene min-h-0 flex-1 overflow-y-auto pb-40 ${anim.impactActive ? "animate-board-shake" : ""}`}>
+        <div className="board-tilt flex flex-col gap-1.5 px-2 pt-1.5">
         {anim.impactActive && <div className="pointer-events-none fixed inset-0 z-20 animate-impact-flash bg-red-500/20" />}
 
         {/* --- Fila del oponente --- */}

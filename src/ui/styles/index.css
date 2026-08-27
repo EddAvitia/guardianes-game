@@ -85,6 +85,43 @@ body {
 }
 .animate-phase-pulse { animation: phase-pulse 1.4s ease-out infinite; }
 
+/* --- Perspectiva 3D del tablero mobile (estilo mesa de Duel Monsters) ---
+   `board-*` y `hand-*` usan el mismo ángulo (22°) para que el tablero entero — fila del
+   oponente, fila propia y la mano — se lea como un único plano inclinado, no como dos piezas con
+   inclinaciones distintas pegadas una a la otra. La fila del oponente, al estar más lejos del
+   "gozne" (abajo), se ve algo más chica/lejana por la perspectiva; la mano, justo sobre el gozne,
+   es la parte más cercana al jugador. `getBoundingClientRect()` sigue devolviendo la caja ya
+   proyectada, así que la flecha de ataque y el vuelo de cartas (basados en esos rects) apuntan
+   correcto sin cambios adicionales.
+
+   El ángulo por sí solo no basta para que se sienta "de verdad" 3D: con `perspective` grande
+   (probado a 1400px) hasta 30° se veía casi plano, porque la caja del tablero es baja y la cámara
+   queda demasiado lejos para que la profundidad se note. Con `perspective` chica (probado a
+   500px) 30° sí se sentía como una mesa real, pero las piezas de las esquinas (mazo, cementerio)
+   quedaban tan escorzadas que parecían mal renderizadas en vez de estilizadas. 650px + 22° es el
+   punto medio validado con capturas reales del tablero: la fila rival se ve claramente más lejos,
+   las cartas propias legibles, y las esquinas solo se inclinan lo justo. */
+.board-scene {
+  perspective: 650px;
+  perspective-origin: 50% 0%;
+  background: radial-gradient(ellipse 120% 60% at 50% 20%, rgba(71, 85, 105, 0.22), transparent 65%);
+}
+.board-tilt {
+  transform: rotateX(22deg);
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+}
+
+.hand-scene {
+  perspective: 650px;
+  perspective-origin: 50% 100%;
+}
+.hand-tilt {
+  transform: rotateX(22deg);
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-summon-in,
   .animate-attack-lunge,
