@@ -1,5 +1,12 @@
 import { useState } from "react";
+import medallionFrame from "../assets/ui/guardianes-asset-medallion_frame.png";
 import { AVATAR_OPTIONS, getMatchStats, getProfile, saveProfile } from "../storage/localProfile";
+
+// Marco circular (1100x1100): el anillo tallado deja un hueco central que va de x≈197 a x≈905
+// sobre el lienzo (≈64% del diámetro) — el avatar debe caber en ese hueco, no debajo del anillo.
+const MEDALLION_SIZE = 110;
+const MEDALLION_INNER_FRACTION = (905 - 197) / 1100;
+const AVATAR_SIZE = Math.round(MEDALLION_SIZE * MEDALLION_INNER_FRACTION);
 
 /** Perfil local (sin cuenta ni backend): apodo + avatar-emoji, y estadísticas agregadas del
  * historial de partidas guardado en este dispositivo. */
@@ -26,7 +33,15 @@ export function ProfileScreen({ onBack }: { onBack: () => void }) {
 
       <div className="flex-1 overflow-y-auto px-4 py-4">
         <div className="mb-6 flex flex-col items-center gap-2">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-amber-400 bg-slate-900 text-4xl">{profile.avatar}</div>
+          <div className="relative flex items-center justify-center" style={{ width: MEDALLION_SIZE, height: MEDALLION_SIZE }}>
+            <div
+              className="flex items-center justify-center rounded-full bg-slate-900 text-4xl"
+              style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
+            >
+              {profile.avatar}
+            </div>
+            <img src={medallionFrame} alt="" className="pointer-events-none absolute inset-0 h-full w-full" />
+          </div>
           <input
             value={profile.nickname}
             onChange={(e) => {

@@ -4,6 +4,8 @@ import * as selectors from "../engine/selectors";
 import type { CardInstance, EffectCardDef, MonsterLevel, PlayerId } from "../engine/types";
 import { AI_PLAYER, HUMAN_PLAYER, useGame } from "../ui/context/GameContext";
 import boardWatercolorBg from "./assets/backgrounds/board-watercolor.png";
+import guardianTrayBg from "./assets/ui/guardianes-asset-guardian_tray.png";
+import stoneSlotTabletBg from "./assets/ui/guardianes-asset-stone_slot_tablet.png";
 import { DeckPile } from "../ui/components/board/DeckPile";
 import { GraveyardPile } from "../ui/components/board/GraveyardPile";
 import { MonsterSlot } from "../ui/components/board/MonsterSlot";
@@ -35,24 +37,49 @@ type UiMode =
 
 const GRAVEYARD_TARGET_KINDS = new Set(["ownGraveyardMonster", "ownGraveyardGuardian"]);
 
+// Bandeja de madera (1100x467) — misma proporción que el banner de turno; la veta pintada ocupa
+// x[42,1057] y[137,328] del lienzo completo, así que los 4 pips se centran dentro de esa franja.
+const GUARDIAN_TRAY_ASPECT = 1100 / 467;
+
+// Tablet de piedra con 3 recesos tallados (1100x738). Los recesos están medidos a mano sobre el
+// lienzo completo: 3 rectángulos iguales de 20.9% de ancho cada uno, centrados verticalmente
+// entre 30.5% y 71.8% de alto. El contenedor mantiene el ancho que ya usaba la fila de 3 slots
+// (para no reacomodar mazo/cementerio ni arriesgar overflow en el viewport), así que cada carta
+// se escala hacia abajo con `transform: scale()` para caber exactamente en su receso — a este
+// ancho los recesos son más chicos que el tamaño nativo de la carta (ver conversación: opción
+// elegida fue encoger la carta en vez de ensanchar la fila o usar el tablet suelto sin encajar).
+const TABLET_ASPECT = 1100 / 738;
+const RECESS_WIDTH_FRACTION = 0.2091;
+const RECESS_HEIGHT_FRACTION = 0.4133;
+const RECESS_TOP_FRACTION = 0.3049;
+const RECESS_LEFT_FRACTIONS = [0.1364, 0.4018, 0.6673];
+// Dimensiones nativas en px de CARD_SIZE_STYLES.sm/md (CardView.tsx) — deben coincidir con esas
+// clases; solo esos dos tamaños se usan en `renderMonsterRow`.
+const CARD_PX: Record<"sm" | "md", { w: number; h: number }> = { sm: { w: 64, h: 96 }, md: { w: 88, h: 136 } };
+
 /** Indicador compacto de Guardianes restantes (4 círculos, más liviano que la grilla del desktop
  * — en mobile las zonas de monstruos deben ser el foco visual, no el pool de Guardianes). Se
  * puede tocar para ver los Guardianes como las cartas reales que son (ver `onOpen`). */
 function GuardianPips({ guardians, onOpen }: { guardians: CardInstance[]; onOpen: () => void }) {
   const count = guardians.length;
   return (
-    <button type="button" onClick={onOpen} className="flex items-center justify-center gap-1.5">
-      {Array.from({ length: 4 }).map((_, i) => (
-        <span
-          key={i}
-          className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] ${
-            i < count ? "border-amber-700/70 bg-amber-300/50" : "border-amber-800/25 bg-white/20"
-          }`}
-        >
-          {i < count ? "🛡️" : ""}
-        </span>
-      ))}
-    </button>
+    <div
+      className="flex items-center justify-center bg-contain bg-center bg-no-repeat"
+      style={{ backgroundImage: `url(${guardianTrayBg})`, width: 172, height: 172 / GUARDIAN_TRAY_ASPECT }}
+    >
+      <button type="button" onClick={onOpen} className="flex items-center justify-center gap-1.5">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <span
+            key={i}
+            className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] ${
+              i < count ? "border-amber-700/70 bg-amber-300/50" : "border-amber-800/25 bg-white/20"
+            }`}
+          >
+            {i < count ? "🛡️" : ""}
+          </span>
+        ))}
+      </button>
+    </div>
   );
 }
 
@@ -332,26 +359,47 @@ export function MobileGameBoard({ onRequestNewGame }: { onRequestNewGame: () => 
     return false;
   }
 
-  function renderMonsterRow(ownerId: PlayerId, size: "sm" | "md" | "lg") {
+  function renderMonsterRow(ownerId: PlayerId, size: "sm" | "md") {
     const playerState = state.players[ownerId];
+    const { w: cardW } = CARD_PX[size];
+    // Mismo ancho que la fila de 3 slots usaba antes (3 cartas + 2 gap-2 de 8px), para no
+    // reacomodar mazo/cementerio ni arriesgar overflow horizontal en el viewport.
+    const containerWidth = cardW * 3 + 8 * 2;
+    const containerHeight = containerWidth / TABLET_ASPECT;
+    const scale = (RECESS_WIDTH_FRACTION * containerWidth) / cardW;
     return (
-      <div className="flex justify-center gap-2">
+      <div
+        className="relative shrink-0 bg-contain bg-center bg-no-repeat"
+        style={{ width: containerWidth, height: containerHeight, backgroundImage: `url(${stoneSlotTabletBg})` }}
+      >
         {playerState.board.monsterSlots.map((card, index) => (
           <div
             key={card?.instanceId ?? `empty-${ownerId}-${index}`}
             ref={(el) => card && registerRectTarget(`monster:${card.instanceId}`, el)}
+            className="absolute flex items-center justify-center"
+            style={{
+              left: `${RECESS_LEFT_FRACTIONS[index] * 100}%`,
+              top: `${RECESS_TOP_FRACTION * 100}%`,
+              width: `${RECESS_WIDTH_FRACTION * 100}%`,
+              height: `${RECESS_HEIGHT_FRACTION * 100}%`,
+            }}
           >
-            <MonsterSlot
-              card={card}
-              size={size}
-              selectable={slotSelectable(ownerId, index)}
-              selected={slotSelected(ownerId, index)}
-              disabledReason={uiMode.kind === "idle" ? undefined : card && !slotSelectable(ownerId, index) ? "No es un objetivo válido ahora." : undefined}
-              onClick={card ? () => handleBoardCardTap(ownerId, card) : undefined}
-              isAttacking={card?.instanceId !== undefined && card.instanceId === attackingIdFor(ownerId)}
-              isBeingAttacked={card?.instanceId !== undefined && card.instanceId === defendingIdFor(ownerId)}
-              buffPop={card ? anim.buffPops[card.instanceId] : undefined}
-            />
+            {/* La carta se escala hacia abajo para caber en el receso tallado (ver constantes
+                arriba) — el ancho de la fila se mantuvo igual al de antes, así que a este tamaño
+                el receso es más chico que la carta nativa. */}
+            <div style={{ transform: `scale(${scale})` }}>
+              <MonsterSlot
+                card={card}
+                size={size}
+                selectable={slotSelectable(ownerId, index)}
+                selected={slotSelected(ownerId, index)}
+                disabledReason={uiMode.kind === "idle" ? undefined : card && !slotSelectable(ownerId, index) ? "No es un objetivo válido ahora." : undefined}
+                onClick={card ? () => handleBoardCardTap(ownerId, card) : undefined}
+                isAttacking={card?.instanceId !== undefined && card.instanceId === attackingIdFor(ownerId)}
+                isBeingAttacked={card?.instanceId !== undefined && card.instanceId === defendingIdFor(ownerId)}
+                buffPop={card ? anim.buffPops[card.instanceId] : undefined}
+              />
+            </div>
           </div>
         ))}
       </div>

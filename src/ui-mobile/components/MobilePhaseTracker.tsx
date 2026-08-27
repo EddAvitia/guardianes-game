@@ -1,4 +1,17 @@
 import type { GamePhase } from "../../engine/types";
+import phaseTrackStripBg from "../assets/ui/guardianes-asset-phase_track_strip.png";
+
+// El riel debe quedar angosto (compacto, como el carrusel original) pero la tira pintada
+// (1100x614, banda útil x[66,1034] y[189,425]) es proporcionalmente alta — un `bg-contain`
+// directo la dejaría ~4x más alta que el contenido. En vez de eso, se estira el ancho al 100%
+// del contenedor y se escala/recorta el alto para mostrar solo la banda pintada (los ~31% de
+// margen transparente arriba/abajo del lienzo quedan fuera de la vista): con el contenedor a
+// STRIP_HEIGHT de alto, la imagen completa se dibuja a STRIP_HEIGHT/0.3844 de alto y se desplaza
+// hacia arriba lo justo para centrar esa banda.
+const STRIP_HEIGHT = 44;
+const STRIP_BAND_FRACTION = (425 - 189) / 614;
+const STRIP_SCALED_FULL_HEIGHT = STRIP_HEIGHT / STRIP_BAND_FRACTION;
+const STRIP_OFFSET_Y = -((189 / 614) * STRIP_SCALED_FULL_HEIGHT);
 
 const PHASES: { key: GamePhase; label: string; icon: string }[] = [
   { key: "draw", label: "Robar", icon: "🂠" },
@@ -19,7 +32,16 @@ export function MobilePhaseTracker({ phase }: { phase: GamePhase }) {
   const currentIndex = PHASES.findIndex((p) => p.key === phase);
 
   return (
-    <div className="flex items-center justify-center py-1">
+    <div
+      className="flex items-center justify-center"
+      style={{
+        height: STRIP_HEIGHT,
+        backgroundImage: `url(${phaseTrackStripBg})`,
+        backgroundRepeat: "no-repeat",
+        backgroundSize: `100% ${STRIP_SCALED_FULL_HEIGHT}px`,
+        backgroundPosition: `0 ${STRIP_OFFSET_Y}px`,
+      }}
+    >
         {PHASES.map((p, i) => {
           const distance = Math.abs(i - currentIndex);
           const isCurrent = distance === 0;
